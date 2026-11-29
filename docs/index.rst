@@ -199,14 +199,14 @@ The final step extracts the fragmentation raster for each administrative region 
    # Perform zonal extraction by administrative polygons
    pg.extract_by_polygon(
        vector_path=str(vector_file),
-       geotiff_path=str(frag_island_tiff),
-       output_dir=str(OUT_DIR),
+       geotiff_path=str(frag_tiff),
+       output_dir=str(out_dir),
        id_field='ADM_ID',
        name_prefix='FRAG_'
    )
    
    # Gather extracted GeoTIFF files
-   region_frag_tiffs = sorted(OUT_DIR.glob('FRAG_*.tif'))
+   region_frag_tiffs = sorted(out_dir.glob('FRAG_*.tif'))
    n_regions = len(region_frag_tiffs)
    
    # Plot all extracted regions side-by-side
