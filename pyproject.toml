@@ -2,7 +2,7 @@
 
 [project]
 name = "pyguidos" 
-version = "2.6.5"
+version = "2.7.0"
 authors = [
   { name="Giovanni Caudullo", email="giovanni.caudullo@ext.ec.europa.eu" },
   { name="Peter Vogt", email="peter.vogt@ec.europa.eu" },
@@ -37,7 +37,6 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
-    "Programming Language :: C",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Operating System :: MacOS",
@@ -55,7 +54,6 @@ dependencies = [
     "python-ternary>=1.0.8",
     "numba>=0.62",
     "tbb>=2021.6.0; sys_platform == 'win32' and platform_machine == 'AMD64'",
-    "intel-openmp; sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
 
 [project.urls]
@@ -82,19 +80,8 @@ pyguidos = [
     "templates/*",
     "data/*",
 ]
-# Vendored MSPA C sources/headers, shipped in the sdist so the extension can
-# be built from source on platforms without a prebuilt wheel.
-"pyguidos._mspa" = [
-    "bridge.c",
-    "miallib/*.c",
-    "miallib/*.h",
-    "omp/*.c",
-]
-
 [build-system]
-# numpy is required at build time to compile the _mspa C extension against
-# the NumPy C-API headers. It must satisfy the runtime numpy>=2.0 pin.
-requires = ["setuptools>=77", "numpy>=2.0"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.pytest.ini_options]
@@ -104,24 +91,3 @@ testpaths = [
 ]
 python_files = "test_*.py"
 
-[tool.cibuildwheel]
-build = "cp310-* cp311-* cp312-* cp313-* cp314-* cp314t-*"
-enable = ["cpython-freethreading"]
-skip = "*-musllinux_*"
-build-frontend = "build"
-test-requires = "numpy>=2.0"
-test-command = "python {project}/tests/ci_smoke.py"
-
-[tool.cibuildwheel.macos]
-archs = ["arm64"]
-environment = { MACOSX_DEPLOYMENT_TARGET = "11.0" }
-
-[tool.cibuildwheel.linux]
-archs = ["native"]
-
-[tool.cibuildwheel.windows]
-archs = ["AMD64"]
-# Bundle the OpenMP runtime (vcomp140.dll) used by the MSPA extension,
-# which is not installed with Python.
-before-build = "pip install delvewheel"
-repair-wheel-command = "delvewheel repair -w {dest_dir} {wheel}"

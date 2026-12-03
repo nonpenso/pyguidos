@@ -258,22 +258,30 @@ multiple of the raw input size *R* (one byte per ``uint8`` pixel):
      - Peak memory
      - Reason
    * - ``mspa``
-     - ~25 × *R*
-     - Multiple full-size morphological buffers in the C engine also depending on edge width
+     - ~24–33 × *R*
+     - Multiple full-size morphological buffers (~24 × *R* at edge width 1, ~33 × *R* from edge width 2), plus about 1.3 GiB of fixed overhead
    * - ``spa``
-     - ~10–15 × *R*
-     - Several full-size morphological masks and distance transforms  depending on edge width
-   * - ``acc``, ``rss``
+     - ~22–32 × *R*
+     - Several full-size morphological masks and distance transforms, depending on the raster (measured 6.1 GB at 151 Mpx and 12.0 GB at 414 Mpx), plus about 1.3 GiB of fixed overhead
+   * - ``acc``
+     - ~10 × *R*
+     - Connected-component label array plus the reclassified output, plus about 1.3 GiB of fixed overhead
+   * - ``rss``
      - ~6 × *R*
-     - Adds a mask and a connected-component label array
-   * - ``frag``, ``frag_gray``, ``landmos``
-     - ~4 × *R*
-     - Input up-cast to int16 plus an output buffer
+     - Connected-component label array, plus about 1.3 GiB of fixed overhead
+   * - ``frag``, ``frag_gray``
+     - ~2.3 × *R*
+     - Input plus output buffers, plus about 1.4 GiB of fixed overhead (interpreter, Numba, matplotlib)
+   * - ``landmos``
+     - ~3 × *R*
+     - Input plus 103-class output and 19-class remap, plus about 1.45 GiB of fixed overhead
    * - ``frag_change``
-     - ~2 × *R*
-     - Processed block by block via windowed reading
+     - ~2.5 × *R*
+     - Processed block by block via windowed reading, plus about 1.4 GiB of fixed overhead
 
 Physical RAM is not a hard limit: the effective ceiling is RAM plus swap or page-file space. Depending on the OS in use, rasters exceeding physical RAM may be transparently paged to disk and still complete processing, though at the expense of a significant performance penalty due to disk I/O. macOS comes preconfigured with compressed RAM, which transparently expands usable memory. A similar compressed-memory approach is supported natively in Linux via the standard `zram` kernel module. Moreover, configuring disk partitions or external drives as swap space provides additional virtual memory. Raster size is therefore primarily a trade-off with processing time and I/O bandwidth rather than a strict capacity ceiling.
+
+Before a run, ``mspa()``, ``spa()``, ``frag()``, ``frag_gray()``, ``frag_change()``, ``landmos()``, ``acc()`` and ``rss()`` estimate the peak memory and the computing time from the raster size (and, for MSPA, the edge width) and the CPUs and RAM of the machine (``pyguidos.estimators``). If the run is expected to be long (upper estimate above 10 minutes), to exceed the free RAM (the system will page to swap) or to exceed RAM plus swap (likely a ``MemoryError``), a ``UserWarning`` reports the estimate. The warning is informative only: the run is never blocked. The time estimate is approximate and depends on the pattern complexity; it excludes the one-off Numba compilation of the first run.
 
 
 CPU cores and threads
@@ -290,19 +298,18 @@ parallel (e.g. 4 processes x 5 threads on 20 cores). Set the variables
    * - Variable
      - Controls
    * - ``NUMBA_NUM_THREADS``
-     - all tools except MSPA (Numba-compiled engine)
-   * - ``OMP_NUM_THREADS``
-     - ``mspa()`` (OpenMP C engine; on Linux and Windows, macOS builds are single-threaded)
+     - all tools, including ``mspa()`` (Numba-compiled engines)
 
 .. code-block:: python
 
     import os
     os.environ["NUMBA_NUM_THREADS"] = "8"
-    os.environ["OMP_NUM_THREADS"] = "8"
     import pyguidos as pg
 
-or from the shell: ``set OMP_NUM_THREADS=8`` (Windows) / ``export OMP_NUM_THREADS=8``
-(Linux, macOS). Results are identical for any number of threads.
+or from the shell: ``set NUMBA_NUM_THREADS=8`` (Windows) / ``export NUMBA_NUM_THREADS=8``
+(Linux, macOS). Results are identical for any number of threads. In ``mspa()``
+only the distance transforms use several threads; the other stages are serial,
+so additional cores give a limited speed-up.
 
 
 Citation
@@ -330,12 +337,13 @@ License
 -------
 
 pyGuidos is distributed under the **GNU General Public License v3 (GPLv3)**.
-This is because the package bundles the GPLv3-licensed `miallib
-<https://github.com/ec-jrc/jeolib-miallib>`_ MSPA engine of Soille and Vogt,
-which is compiled into pyGuidos.
+This is because the MSPA engine (``pyguidos/engine_mspa.py``) is a pure-Python
+port derived from the GPLv3-licensed `miallib
+<https://github.com/ec-jrc/jeolib-miallib>`_ MSPA implementation of Soille and
+Vogt.
 
-The original pyGuidos code (everything except the vendored ``miallib`` sources
-under ``pyguidos/_mspa/miallib/``) remains available under the `European Union
+The original pyGuidos code (everything except the MSPA engine
+``pyguidos/engine_mspa.py``) remains available under the `European Union
 Public Licence v1.2 (EUPL-1.2)
 <https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12>`_, which is
 compatible with the GPLv3.

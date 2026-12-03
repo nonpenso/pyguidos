@@ -7,6 +7,24 @@ pyGuidos uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [2.7.0] - 2026-12-03
+
+### Added
+- `pyguidos/engine_mspa.py`: the MSPA computation engine.
+- `pyguidos/estimators.py`: peak memory and computing time estimators, calibrated on benchmarks. `mspa()`, `spa()`, `frag()`, `frag_gray()`, `frag_change()`, `landmos()`, `acc()` and `rss()` now issue a `UserWarning` before the run if it is expected to last more than about 10 minutes, to exceed the free RAM or to exceed RAM plus swap. The warning never blocks the run.
+- `utils.get_hardware_info()`, `utils.available_cpus()`, `utils.system_cpus()`: detect CPUs, RAM and free swap/page-file.
+
+### Changed
+- `mspa()` now uses a pure-Python MSPA engine (NumPy, SciPy, Numba; a port of the miallib algorithm) instead of the bundled C extension.
+- pyGuidos is now a pure-Python package: a single universal wheel replaces the per-platform wheels, and no C compiler is needed. `setup.py` was removed (build configuration is in `pyproject.toml`).
+- `mspa()` threads are now controlled by `NUMBA_NUM_THREADS` (`OMP_NUM_THREADS` no longer applies).
+
+### Removed
+- Vendored miallib C sources, OpenMP wrappers and the `pyguidos._mspa` package.
+- Build-time dependency on NumPy and a C compiler; runtime dependency `intel-openmp`.
+
+---
+
 ## [2.6.5] - 2026-11-25
 
 ### Overview

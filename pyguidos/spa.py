@@ -9,6 +9,7 @@ from rasterio.errors import NotGeoreferencedWarning
 from . import engine
 from . import utils
 from . import checks
+from . import estimators
 from . import TEMPL_DIR
 
 # Ignore if input raster has no georeference
@@ -86,6 +87,9 @@ def spa(in_tiff,
             f"{in_name} has no spatial georeferencing CSR. "
             "Processing will continue using pixel-based units.",
             category=UserWarning, stacklevel=2)
+
+    # Pre-check: warn (never block) if the run is long or exceeds the hardware
+    estimators.check_resources("spa", int(info["rows"]) * int(info["cols"]))
 
     # Read input Geotif
     with rasterio.open(in_tiff) as src:

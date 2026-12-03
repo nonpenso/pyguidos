@@ -11,6 +11,7 @@ import numpy as np
 from . import engine
 from . import utils
 from . import checks
+from . import estimators
 from . import TEMPL_DIR
 
 # Rows per processing strip (multiple of the 256-pixel GeoTIFF tiles)
@@ -86,7 +87,11 @@ def frag_change(
 
     # Input Geotiff validations
     checks.validate_fchmaps_input(info1, info2)
-    
+
+    # Pre-check: warn (never block) if the run is long or exceeds the hardware
+    estimators.check_resources("frag_change",
+                               int(info1["rows"]) * int(info1["cols"]))
+
     # Log
     utils.log_msg(verb, "[    OK     ]  Input raster verified.")
 

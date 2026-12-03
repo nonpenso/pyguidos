@@ -14,13 +14,7 @@ wheels/
 venv/
 env/
 
-# Compiled C extension artifacts (built per-platform)
-*.pyd
-*.so
-*.o
-*.obj
-*.lib
-*.exp
+# Network file system temporary files
 *.nfs*
 
 # IDE and Editor files

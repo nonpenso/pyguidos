@@ -16,11 +16,22 @@ and the `MSPA guide
     (Simplified Pattern Analysis, SPA).
 
 .. note::
-    On Linux and Windows the MSPA C engine runs its parallel steps (distance
-    transform, erosions/dilations) on all CPU cores; macOS builds are
-    single-threaded. To limit the cores, set ``OMP_NUM_THREADS`` before
-    importing pyGuidos (see *CPU cores and threads* on the main page).
-    Results are identical for any number of threads.
+    The MSPA engine is written in Python and compiled at run time by Numba
+    (the first call after installation is slower for this reason). Only the
+    distance transforms use several CPU cores; the other stages are serial.
+    To limit the cores, set ``NUMBA_NUM_THREADS`` before importing pyGuidos
+    (see *CPU cores and threads* on the main page). Results are identical for
+    any number of threads.
+
+.. note::
+    Before the computation, ``mspa()`` estimates the peak memory and the
+    computing time from the raster size, the edge width and the CPUs and RAM of
+    the machine. A ``UserWarning`` is issued if the run is expected to last more
+    than about 10 minutes, to exceed the free RAM (the system will use swap or
+    page-file space and the run will be slower) or to exceed RAM plus swap (a
+    ``MemoryError`` is likely). The warning is informative only and never
+    blocks the run. The time is approximate and depends on the pattern
+    complexity.
 
 
 Functions
@@ -336,11 +347,11 @@ where *Contiguous* is Core + Edge + Perforation using the aggregated Edge/Perfor
 License note
 ------------
 
-MSPA is computed by a native-Python re-implementation of the original
-``miallib`` MSPA algorithm of Soille and Vogt. The output is **bit-identical**
-to the GuidosToolbox (GTB) MSPA result for the same parameters on the image
-interior (the only difference is a one-pixel symmetric border treatment on the
-right/bottom edges).
+MSPA is computed by a native-Python port (``pyguidos/engine_mspa.py``) of the
+original ``miallib`` MSPA algorithm of Soille and Vogt. The output is
+pixel-identical to the compiled ``miallib`` (GuidosToolbox) result for the same
+parameters (validated for edge width 1-10, 4- and 8-connectivity, with and
+without internal classes and transition).
 Because the engine is a derivative work of the GPLv3-licensed ``miallib``
 sources, the distributed pyGuidos package as a whole is provided under the GNU
 General Public License v3 (GPLv3). See the project ``LICENSE`` file and

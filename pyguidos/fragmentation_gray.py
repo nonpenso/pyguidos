@@ -12,6 +12,7 @@ import numpy as np
 from . import engine
 from . import utils
 from . import checks
+from . import estimators
 from . import TEMPL_DIR
 
 # Ignore if input raster has no georeference
@@ -112,6 +113,9 @@ def frag_gray(
             f"{in_name} has no spatial georeferencing CSR. "
             "Processing will continue using pixel-based units.",
             category=UserWarning, stacklevel=2)
+
+    # Pre-check: warn (never block) if the run is long or exceeds the hardware
+    estimators.check_resources("frag_gray", int(info["rows"]) * int(info["cols"]))
 
     # Read the input Geotiff
     with rasterio.open(in_tiff) as src:

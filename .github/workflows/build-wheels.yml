@@ -10,21 +10,28 @@ on:
 
 jobs:
   build_wheels:
-    name: Wheels on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]
+    name: Pure-Python wheel
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: true
-      - uses: pypa/cibuildwheel@v3.2.0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install build
+          python -m build --wheel --outdir dist
+      - name: Smoke test the built wheel
+        run: |
+          pip install dist/*.whl
+          # run outside the repository so the installed package is imported
+          cd "$RUNNER_TEMP"
+          python "$GITHUB_WORKSPACE/tests/ci_smoke.py"
       - uses: actions/upload-artifact@v4
         with:
-          name: cibw-wheels-${{ matrix.os }}
-          path: ./wheelhouse/*.whl
+          name: cibw-wheels
+          path: dist/*.whl
 
   build_sdist:
     runs-on: ubuntu-latest

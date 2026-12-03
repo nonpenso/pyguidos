@@ -1,4 +1,8 @@
+import os
 import re
+import subprocess
+import sys
+import ctypes
 import collections
 from pathlib import Path
 import warnings
@@ -11,6 +15,113 @@ from numba import njit, prange, get_num_threads
 
 # Ignore if input raster has no georeference
 warnings.filterwarnings("ignore", category=NotGeoreferencedWarning)
+
+
+# ---------------------------------------------------------------------------
+# Hardware detection (CPUs and RAM)
+# ---------------------------------------------------------------------------
+def system_cpus():
+    """Number of logical CPUs reported by the operating system."""
+    return max(1, os.cpu_count() or 1)
+
+
+def available_cpus():
+    """
+    Number of CPUs usable in this session.
+
+    On Linux it honours the same limit as the ``nproc`` command (scheduler
+    allocation, affinity, OMP_NUM_THREADS). On macOS/Windows it equals the
+    OS logical CPU count.
+    """
+    if sys.platform.startswith("linux"):
+        try:
+            value = int(subprocess.check_output(
+                ["nproc"], text=True, stderr=subprocess.DEVNULL).strip())
+            if value > 0:
+                return value
+        except Exception:
+            pass
+        try:
+            return max(1, len(os.sched_getaffinity(0)))
+        except (AttributeError, OSError):
+            pass
+    return system_cpus()
+
+
+def _read_memory():
+    """Return (total_ram, available_ram, available_swap) in bytes (None if unknown)."""
+    try:
+        if sys.platform.startswith("linux"):
+            values = {}
+            with open("/proc/meminfo", encoding="ascii") as fh:
+                for line in fh:
+                    m = re.match(r"^(MemTotal|MemAvailable|SwapFree):\s+(\d+)\s+kB", line)
+                    if m:
+                        values[m.group(1)] = int(m.group(2)) * 1024
+            return (values.get("MemTotal"), values.get("MemAvailable"),
+                    values.get("SwapFree"))
+
+        if sys.platform == "darwin":
+            total = int(subprocess.check_output(
+                ["sysctl", "-n", "hw.memsize"], text=True).strip())
+            vm_stat = subprocess.check_output(["vm_stat"], text=True)
+            pm = re.search(r"page size of (\d+) bytes", vm_stat)
+            page = int(pm.group(1)) if pm else os.sysconf("SC_PAGE_SIZE")
+            pages = 0
+            for key in ("Pages free", "Pages inactive", "Pages speculative"):
+                m = re.search(rf"^{key}:\s+(\d+)\.$", vm_stat, re.MULTILINE)
+                if m:
+                    pages += int(m.group(1))
+            return total, (pages * page if pages else None), None
+
+        if os.name == "nt":
+            class MEMORYSTATUSEX(ctypes.Structure):
+                _fields_ = [("dwLength", ctypes.c_ulong),
+                            ("dwMemoryLoad", ctypes.c_ulong),
+                            ("ullTotalPhys", ctypes.c_ulonglong),
+                            ("ullAvailPhys", ctypes.c_ulonglong),
+                            ("ullTotalPageFile", ctypes.c_ulonglong),
+                            ("ullAvailPageFile", ctypes.c_ulonglong),
+                            ("ullTotalVirtual", ctypes.c_ulonglong),
+                            ("ullAvailVirtual", ctypes.c_ulonglong),
+                            ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+            status = MEMORYSTATUSEX()
+            status.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+                # AvailPageFile is the commit limit left (RAM + page-file)
+                swap = max(0, int(status.ullAvailPageFile)
+                           - int(status.ullAvailPhys))
+                return (int(status.ullTotalPhys), int(status.ullAvailPhys),
+                        swap)
+    except Exception:
+        pass
+    return None, None, None
+
+
+def get_hardware_info():
+    """
+    Checks the CPUs and RAM of the machine running pyGuidos.
+
+    Returns
+    -------
+    dict
+        'cpus' (logical CPUs of the system), 'available_cpus' (usable in
+        this session), 'total_ram_gb' and 'available_ram_gb' and
+        'available_swap_gb' (swap/page-file still free), in GiB (None if
+        undetectable).
+    """
+    total, avail, swap = _read_memory()
+    if avail is None and total is not None:
+        avail = int(total * 0.8)  # no "available" figure: never assume 100%
+    gib = 1024 ** 3
+    return {
+        "cpus": system_cpus(),
+        "available_cpus": available_cpus(),
+        "total_ram_gb": round(total / gib, 2) if total else None,
+        "available_ram_gb": round(avail / gib, 2) if avail else None,
+        "available_swap_gb": round(swap / gib, 2) if swap is not None else None,
+    }
+
 
 def get_raster_info(intiff_path):
     """

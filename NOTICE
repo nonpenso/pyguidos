@@ -17,7 +17,7 @@ Licensing note (dual-licensing history)
 ========================================
 pyGuidos was originally released under the European Union Public Licence
 (EUPL-1.2). Starting with version 2.6.0, which incorporates the
-GPLv3-licensed miallib MSPA engine, the project is formally distributed
+GPLv3-licensed miallib MSPA engine (a Python port since 2.7.0), the project is formally distributed
 under the GNU General Public License v3 or later. The EUPL-1.2 is listed as
 compatible with the GPLv3, and the GPLv3 applies to the package as a whole.
 
@@ -27,7 +27,8 @@ Third-party components and attribution
 
 Morphological Spatial Pattern Analysis (MSPA)
 ---------------------------------------------
-The MSPA engine in `pyguidos/_mspa/miallib/` is a vendored subset of the
+The MSPA engine in `pyguidos/engine_mspa.py` is a pure-Python (NumPy, SciPy,
+Numba) port of the MSPA implementation (`segmentBinaryPatterns`) of the
 `miallib` C library (Morphological Image Analysis library), Copyright (C)
 Pierre Soille and collaborators, distributed under the GNU General Public
 License v3 or later. The MSPA algorithm and its GuidosToolbox implementation
@@ -39,19 +40,10 @@ Reference:
   Pattern Recognition Letters 30(4):456-459.
   DOI: 10.1016/j.patrec.2008.10.015
 
-Because pyGuidos incorporates and compiles these GPLv3 sources, the pyGuidos
-package as a whole is distributed under the GPLv3 (see LICENSE).
+Because the engine is a derivative work of the GPLv3 miallib sources, the
+pyGuidos package as a whole is distributed under the GPLv3 (see LICENSE).
+The engine file keeps the original copyright and SPDX license notice
+(GPL-3.0-or-later).
 
-The vendored miallib sources retain their original GPL headers and are kept
-as close to upstream as possible. The only changes are two cross-platform
-portability fixes, both no-ops on Linux/macOS (LP64) that produce identical
-results and have been reported to the upstream authors:
-  1. 64-bit Windows (LLP64) pointer safety: the FIFO4 queue element type was
-     widened from `long int` to a pointer-sized integer (`intptr_t`) in
-     `fifo.h`/`fifo.c`, with matching cast updates in `label.c` and `wshed.c`.
-  2. MSVC/Windows build: the POSIX-only `<unistd.h>` include in `miallib.h`
-     is guarded so it is skipped under MSVC.
-
-The vendored sources track the upstream miallib and were last synchronised
-with the version that fixes the MSPA border/corner handling and uses a
-64-bit squared Euclidean distance transform for very large images.
+Up to version 2.6.5 pyGuidos shipped the miallib C sources, compiled as a
+Python extension. Since version 2.7.0 no C code is distributed.

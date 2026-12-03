@@ -14,33 +14,8 @@ from . import TEMPL_DIR
 # Ignore if input raster has no georeference
 warnings.filterwarnings("ignore", category=NotGeoreferencedWarning)
 
-# import lazily mspa.py in case of fail wheel installation
-try:
-    from ._mspa import _mspa
-    _MSPA_IMPORT_ERROR = None
-except ImportError as _exc:  # pragma: no cover - only on a broken/source install
-    _mspa = None
-    _MSPA_IMPORT_ERROR = _exc
-
-_MSPA_MISSING_MSG = (
-    "The compiled MSPA extension 'pyguidos._mspa._mspa' is not available for "
-    "your platform/Python version, so pg.mspa() cannot run.\n"
-    "Normally `pip install pyguidos` installs a prebuilt wheel that already "
-    "contains this extension - no compiler is required. This error means no "
-    "matching wheel was found and pyGuidos was installed from source without "
-    "building the extension.\n"
-    "Fixes: (1) upgrade pip and reinstall to fetch a wheel "
-    "(`pip install --upgrade pip && pip install --force-reinstall pyguidos`); "
-    "(2) use a supported CPython (3.10-3.14) on a 64-bit platform; or "
-    "(3) if you must build from source, install a C compiler and reinstall."
-)
-
-
-def _require_mspa():
-    """Raise a clear error if the compiled MSPA extension is unavailable."""
-    if _mspa is None:
-        raise ImportError(_MSPA_MISSING_MSG) from _MSPA_IMPORT_ERROR
-    return _mspa
+from .engine_mspa import segment_binary_patterns
+from . import estimators
 
 
 def mspa(in_tiff,
@@ -57,12 +32,11 @@ def mspa(in_tiff,
 
     MSPA segments the foreground of a binary pattern into mutually exclusive
     morphological classes (core, islet, edge, perforation, bridge, loop,
-    branch, and their variants). It is computed by the original miallib C
-    implementation of Soille and Vogt, bundled unmodified inside pyGuidos.
-    On Linux and Windows the C engine runs its parallel steps (distance
-    transform, erosions/dilations) on all CPU cores; set the environment
-    variable OMP_NUM_THREADS before importing pyguidos to limit them.
-    Results are identical for any number of threads.
+    branch, and their variants). It is computed by a pure-Python port (NumPy,
+    SciPy, Numba) of the miallib MSPA algorithm of Soille and Vogt, validated
+    against the original C implementation. The distance transforms run on all
+    available CPU cores; set NUMBA_NUM_THREADS before importing pyguidos to
+    limit them. Results are identical for any number of threads.
 
     Parameters
     ----------
@@ -103,10 +77,6 @@ def mspa(in_tiff,
     """
     start_time = time.time()
 
-    # Fail fast with a clear message if the compiled extension is unavailable,
-    # before doing any I/O or validation work.
-    _require_mspa()
-
     # Log
     utils.log_msg(verb, "[   START   ]  Verifying input raster...")
 
@@ -130,6 +100,10 @@ def mspa(in_tiff,
             "Processing will continue using pixel-based units.",
             category=UserWarning, stacklevel=2)
 
+    # Pre-check: warn (never block) if the run is long or exceeds the hardware
+    n_pixels = int(info["rows"]) * int(info["cols"])
+    estimators.check_resources("mspa", n_pixels, edge_width=edge_width)
+
     # Read input GeoTIFF
     with rasterio.open(in_tiff) as src:
         input_data = src.read(1)
@@ -151,17 +125,15 @@ def mspa(in_tiff,
         # Log
         utils.log_msg(verb, "[   START   ]  Computing MSPA...")
 
-        # Compute MSPA via the embedded miallib engine.
-        # segmentBinaryPatterns(imin, size, graphfg, transition, internal)
-        mspa_engine = _require_mspa()
-        mspa_array, _ = mspa_engine.mspa(input_data,
-                                   float(edge_width),
-                                   int(connectivity),
-                                   trans_i,
-                                   intext_i)
-        # Post-process to fix miallib bug: if pixels = 2 appear, they are converted to Background
+        # Compute MSPA via the embedded pure-Python engine.
+        mspa_array = segment_binary_patterns(input_data,
+                                             float(edge_width),
+                                             int(connectivity),
+                                             trans_i,
+                                             intext_i)
+        # Kept from the C-based releases: any stray value 2 becomes Background
         mspa_array[mspa_array == 2] = 0
-        
+
         # Save Final GeoTIFF with palette and tags. 
         weblink = "https://forest.jrc.ec.europa.eu/en/activities/lpa/mspa/"
         tag_descr = (f"GTB_MSPA, <{connectivity},{edge_width},"
