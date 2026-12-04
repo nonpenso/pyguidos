@@ -16,13 +16,16 @@ and pyGuidos uses `Semantic Versioning <https://semver.org/spec/v2.0.0.html>`_.
 
 - ``pyguidos/engine_mspa.py``: the MSPA computation engine.
 - ``pyguidos/estimators.py``: peak memory and computing time estimators, calibrated on benchmarks. ``mspa()``, ``spa()``, ``frag()``, ``frag_gray()``, ``frag_change()``, ``landmos()``, ``acc()`` and ``rss()`` now issue a ``UserWarning`` before the run if it is expected to last more than about 10 minutes, to exceed the free RAM or to exceed RAM plus swap. The warning never blocks the run.
-- ``utils.get_hardware_info()``, ``utils.available_cpus()``, ``utils.system_cpus()``: detect CPUs, RAM and free swap/page-file.
+- ``utils.get_hardware_info()``, ``utils.available_cpus()``, ``utils.system_cpus()``: detect CPUs, RAM and free swap/page-file. On Linux the memory limits of the container or cgroup (Docker, Kubernetes, SLURM; cgroup v1 and v2) are respected, so the warnings reflect what the process can really use.
+- Tests for the MSPA engine (pure-Python reference ports compared with the Numba kernels, morphological building blocks, all parameter combinations of ``mspa()``), the estimators and the OS-specific hardware detection. Test coverage rose from 83% to 95% (measured with ``NUMBA_DISABLE_JIT=1``).
 
 **Changed**
 
 - ``mspa()`` now uses a pure-Python MSPA engine (NumPy, SciPy, Numba; a port of the miallib algorithm) instead of the bundled C extension.
 - pyGuidos is now a pure-Python package: a single universal wheel replaces the per-platform wheels, and no C compiler is needed. ``setup.py`` was removed (build configuration is in ``pyproject.toml``).
 - ``mspa()`` threads are now controlled by ``NUMBA_NUM_THREADS`` (``OMP_NUM_THREADS`` no longer applies).
+- Memory figures in the README and the documentation replaced by measured values (peak memory per raster pixel): ``mspa`` about 24-33 x, ``spa`` about 22-32 x, ``acc`` about 10 x, ``rss`` about 6 x, ``landmos`` about 3 x, ``frag``, ``frag_gray`` and ``frag_change`` about 2.3-2.5 x the raster size, plus 1.3-1.45 GiB of fixed overhead. The measurements were made on Windows (20 cores) and Linux (150 cores).
+- The first ``mspa()`` call after installation includes the one-off Numba compilation of the engine (about 10 s).
 
 **Removed**
 
