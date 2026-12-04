@@ -48,6 +48,61 @@ def available_cpus():
     return system_cpus()
 
 
+def _read_cgroup_int(path):
+    """Integer in a cgroup file; None if missing, unreadable or 'max'."""
+    try:
+        with open(path, encoding="ascii") as fh:
+            text = fh.read().strip()
+        return None if text == "max" else int(text)
+    except (OSError, ValueError):
+        return None
+
+
+def _read_cgroup_stat(path, key):
+    """Value of one key of a cgroup memory.stat file (0 if absent)."""
+    try:
+        with open(path, encoding="ascii") as fh:
+            for line in fh:
+                parts = line.split()
+                if len(parts) == 2 and parts[0] == key:
+                    return int(parts[1])
+    except (OSError, ValueError):
+        pass
+    return 0
+
+
+def _limit_by_cgroup(total, avail, swap, root="/sys/fs/cgroup"):
+    """
+    Applies the memory limits of the Linux cgroup (Docker, Kubernetes, SLURM,
+    systemd) the process runs in to the host figures of /proc/meminfo.
+    Returns the (total, available, swap) tuple, unchanged if no limit is set.
+    """
+    try:
+        # cgroup v2: memory.max / memory.current / memory.swap.max
+        limit = _read_cgroup_int(f"{root}/memory.max")
+        if limit is not None:
+            used = _read_cgroup_int(f"{root}/memory.current")
+            cache = _read_cgroup_stat(f"{root}/memory.stat", "inactive_file")
+            swap_max = _read_cgroup_int(f"{root}/memory.swap.max")
+            swap_used = _read_cgroup_int(f"{root}/memory.swap.current") or 0
+        else:   # cgroup v1
+            limit = _read_cgroup_int(f"{root}/memory/memory.limit_in_bytes")
+            used = _read_cgroup_int(f"{root}/memory/memory.usage_in_bytes")
+            cache = _read_cgroup_stat(f"{root}/memory/memory.stat",
+                                      "total_inactive_file")
+            swap_max, swap_used = None, 0
+        if limit is None or used is None or limit >= 2 ** 60:
+            return total, avail, swap
+        free = max(0, limit - max(0, used - cache))  # cache is reclaimable
+        total = min(total, limit) if total else limit
+        avail = min(avail, free) if avail is not None else free
+        if swap_max is not None and swap is not None:
+            swap = min(swap, max(0, swap_max - swap_used))
+    except Exception:
+        pass
+    return total, avail, swap
+
+
 def _read_memory():
     """Return (total_ram, available_ram, available_swap) in bytes (None if unknown)."""
     try:
@@ -58,8 +113,9 @@ def _read_memory():
                     m = re.match(r"^(MemTotal|MemAvailable|SwapFree):\s+(\d+)\s+kB", line)
                     if m:
                         values[m.group(1)] = int(m.group(2)) * 1024
-            return (values.get("MemTotal"), values.get("MemAvailable"),
-                    values.get("SwapFree"))
+            return _limit_by_cgroup(values.get("MemTotal"),
+                                    values.get("MemAvailable"),
+                                    values.get("SwapFree"))
 
         if sys.platform == "darwin":
             total = int(subprocess.check_output(

@@ -219,6 +219,64 @@ class TestHardwareInfo:
         assert info["available_ram_gb"] is None
         assert info["available_swap_gb"] is None
 
+    # ---- Linux cgroup limits (Docker, Kubernetes, SLURM) -------------------
+
+    def _v2(self, root, **files):
+        for name, text in files.items():
+            (root / name.replace("_", ".")).write_text(text)
+
+    def test_cgroup_v2_limit_reduces_available_memory(self, tmp_path):
+        self._v2(tmp_path, memory_max="1000", memory_current="600",
+                 memory_stat="anon 500\ninactive_file 100\n")
+        total, avail, swap = utils._limit_by_cgroup(5000, 4000, 900,
+                                                    root=str(tmp_path))
+        assert total == 1000
+        assert avail == 500          # 1000 - (600 - 100 reclaimable cache)
+        assert swap == 900           # no swap limit set
+
+    def test_cgroup_v2_swap_limit(self, tmp_path):
+        self._v2(tmp_path, memory_max="1000", memory_current="100",
+                 memory_stat="inactive_file 0\n", memory_swap_max="300",
+                 memory_swap_current="50")
+        _, _, swap = utils._limit_by_cgroup(5000, 4000, 900,
+                                            root=str(tmp_path))
+        assert swap == 250
+
+    def test_cgroup_v2_no_limit_keeps_host_values(self, tmp_path):
+        self._v2(tmp_path, memory_max="max", memory_current="600")
+        assert utils._limit_by_cgroup(5000, 4000, 900,
+                                      root=str(tmp_path)) == (5000, 4000, 900)
+
+    def test_host_value_wins_when_lower_than_cgroup(self, tmp_path):
+        self._v2(tmp_path, memory_max="9000", memory_current="100",
+                 memory_stat="inactive_file 0\n")
+        total, avail, _ = utils._limit_by_cgroup(5000, 4000, 900,
+                                                 root=str(tmp_path))
+        assert total == 5000
+        assert avail == 4000
+
+    def test_cgroup_v1_limit(self, tmp_path):
+        v1 = tmp_path / "memory"
+        v1.mkdir()
+        (v1 / "memory.limit_in_bytes").write_text("2000")
+        (v1 / "memory.usage_in_bytes").write_text("1500")
+        (v1 / "memory.stat").write_text("total_inactive_file 300\n")
+        total, avail, swap = utils._limit_by_cgroup(5000, 4000, 900,
+                                                    root=str(tmp_path))
+        assert (total, avail, swap) == (2000, 800, 900)
+
+    def test_cgroup_v1_unlimited_value_is_ignored(self, tmp_path):
+        v1 = tmp_path / "memory"
+        v1.mkdir()
+        (v1 / "memory.limit_in_bytes").write_text("9223372036854771712")
+        (v1 / "memory.usage_in_bytes").write_text("1500")
+        assert utils._limit_by_cgroup(5000, 4000, 900,
+                                      root=str(tmp_path)) == (5000, 4000, 900)
+
+    def test_missing_cgroup_files_keep_host_values(self, tmp_path):
+        assert utils._limit_by_cgroup(5000, 4000, 900,
+                                      root=str(tmp_path)) == (5000, 4000, 900)
+
     def test_no_available_figure_assumes_80_percent(self, monkeypatch):
         total = 16 * GIB
         monkeypatch.setattr(utils, "_read_memory",
