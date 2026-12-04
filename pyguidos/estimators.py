@@ -215,20 +215,24 @@ _ESTIMATORS = {
 }
 
 # Tool name -> (low, high) multipliers of the estimated time. The run time
-# depends on the pattern. Real rasters ran at 0.55-1.25x the estimate; synthetic
-# dense (85% foreground) and fine patterns, not yet seen in real maps, took up
-# to 2.5x (dense, edge_width 5).
+# depends on the pattern and on the machine. The constants come from a 20-core
+# Windows PC; the same benchmarks on a 150-CPU Linux server (AMD EPYC) gave,
+# measured/estimated: mspa 0.35-1.4 (the server is faster), spa, acc, rss
+# 0.7-1.5, frag, frag_gray, landmos, frag_change 0.7-1.9 (mostly small
+# rasters, where a larger fixed time dominates). Synthetic dense (85%
+# foreground) MSPA patterns, not yet seen in real maps, took up to 2.5x
+# (edge_width 5).
 _TIME_SPREAD = {
-    "mspa": (0.5, 2.5),
-    "frag": (0.7, 1.5),
-    "frag_gray": (0.7, 1.5),
-    "landmos": (0.7, 1.5),
-    "spa": (0.7, 1.4),
-    "frag_change": (0.7, 1.5),
-    "acc": (0.7, 1.5),
-    "rss": (0.7, 1.5),
+    "mspa": (0.35, 2.5),
+    "frag": (0.6, 1.8),
+    "frag_gray": (0.6, 1.8),
+    "landmos": (0.6, 1.8),
+    "spa": (0.6, 1.6),
+    "frag_change": (0.6, 1.8),
+    "acc": (0.6, 1.8),
+    "rss": (0.6, 1.8),
 }
-_DEFAULT_SPREAD = (0.5, 1.5)
+_DEFAULT_SPREAD = (0.5, 1.8)
 
 
 # ---------------------------------------------------------------------------
