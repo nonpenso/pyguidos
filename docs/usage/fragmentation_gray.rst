@@ -93,6 +93,7 @@ Functions
        * ``<input_filename>_frag_gray_<method><connectivity>_<window_size>_t<for_threshold>.png``: Foreground pixel histogram
 
    .. rubric:: Example
+
    Standard execution of a grayscale FAD Fragmentation analysis using a tree
    cover density GeoTIFF file of Sardinia stored on ``pyguidos/data`` folder with
    a threshold set at 30% of forest cover density:
@@ -152,6 +153,7 @@ Functions
        * ``<frag_filename>.png``: Foreground pixel histogram
 
    .. rubric:: Example
+
    After executing the grayscale Fragmentation analysis, pass the resulting
    GeoTIFF to ``frag_gray_stats()`` to extract summary statistics. Provide
    ``source_tiff`` to report the original input pixel counts.

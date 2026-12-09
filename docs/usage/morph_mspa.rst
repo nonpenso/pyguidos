@@ -84,6 +84,7 @@ Functions
        * ``<input_filename>_<connectivity>_<edge_width>_<transition>_<intext>.txt``: Statistics report
    
    .. rubric:: Example
+
    Standard execution of MSPA analysis with default parameters using the Forest/Non-Forest 
    GeoTIFF file of Corsica stored on ``pyguidos/data`` folder:
 
@@ -140,6 +141,7 @@ Functions
        * ``<input_filename>_<connectivity>_<edge_width>_<transition>_<intext>.txt``: Statistics report
    
    .. rubric:: Example
+
    After executing the MSPA analysis of Corsica, pass the resulting GeoTIFF to 
    ``mspa_stats()`` to extract detailed summary statistics.
 

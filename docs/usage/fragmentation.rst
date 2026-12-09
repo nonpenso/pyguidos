@@ -81,6 +81,7 @@ Functions
        * ``<input_filename>_frag_<method><connectivity>_<window_size>.png``: Foreground pixel histogram
 
    .. rubric:: Example
+
    Standard execution of a FAD Fragmentation analysis using the Forest/Non-Forest
    GeoTIFF file of Corsica stored in the ``pyguidos/data`` folder:
 
@@ -134,6 +135,7 @@ Functions
        * ``<frag_filename>.png``: Foreground pixel histogram
 
    .. rubric:: Example
+
    After executing the Fragmentation analysis, pass the resulting GeoTIFF to
    ``frag_stats()`` to extract summary statistics.
 

@@ -64,6 +64,7 @@ Functions
        * ``<input_filename>_lm_<window_size>_heatmap.png``: Ternary diagram heatmap
 
    .. rubric:: Example
+
    Standard execution of the Landscape Mosaic analysis on a three-class land
    cover GeoTIFF file of Corsica stored on ``pyguidos/data`` folder:
 
@@ -137,6 +138,7 @@ Functions
        * ``<lm_filename>_heatmap.png``: Ternary diagram heatmap
 
    .. rubric:: Example
+
    After executing the Landscape Mosaic analysis, pass the 103-class result
    GeoTIFF to ``landmos_stats()`` to extract summary statistics. Provide
    ``source_tiff`` to report the per-class input pixel counts.

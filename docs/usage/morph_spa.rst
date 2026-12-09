@@ -56,6 +56,7 @@ Functions
        * ``<input_filename>_spa_<edge_width>_<classes>.txt``: Statistics report
 
    .. rubric:: Example
+
    Standard execution of SPA analysis using the Forest/Non-Forest GeoTIFF
    file of Corsica stored in the ``pyguidos/data`` folder:
 
@@ -108,6 +109,7 @@ Functions
        * ``<spa_filename>.txt``: Statistics report
 
    .. rubric:: Example
+
    After executing the SPA analysis, pass the resulting GeoTIFF to
    ``spa_stats()`` to extract summary statistics.
 

@@ -61,6 +61,7 @@ Functions
        * ``<input_filename>_acc.txt``: Statistics report
 
    .. rubric:: Example
+
    Standard execution of the Accounting analysis using the Forest/Non-Forest 
    GeoTIFF file of Corsica stored on ``pyguidos/data`` folder, splitting the
    foreground patches into five size classes:
@@ -115,6 +116,7 @@ Functions
        * ``<acc_filename>.txt``: Statistics report
 
    .. rubric:: Example
+
    After executing the Accounting analysis, pass the resulting GeoTIFF to
    ``acc_stats()`` to extract summary statistics.
 

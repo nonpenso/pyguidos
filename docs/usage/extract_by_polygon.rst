@@ -48,6 +48,7 @@ Functions
        * ``<output_dir>/<name_prefix><id_field_value>.tif``: Clipped and masked GeoTIFF for each polygon feature. In each filename, spaces and characters not allowed in filenames (``< > : " / \ | ? *``) in the ``id_field`` value are replaced with underscores.
 
    .. rubric:: Example
+
    Extract the forest map for each polygon in the vector file of administrative subdivisions,
    using the Forest/Non-Forest GeoTIFF file of Corsica stored on ``pyguidos/data`` folder 
    and prefixing every output filename with ``for_maps_``:

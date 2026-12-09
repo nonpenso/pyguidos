@@ -63,6 +63,7 @@ Functions
        * ``<input_filename>_rss.txt``: Statistics report with all connectivity indices
 
    .. rubric:: Example
+
    Standard execution of the RSS analysis with default parameters using the Forest/Non-Forest 
    GeoTIFF file of Corsica stored on ``pyguidos/data`` folder:
 
