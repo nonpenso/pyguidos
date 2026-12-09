@@ -342,11 +342,8 @@ port derived from the GPLv3-licensed `miallib
 <https://github.com/ec-jrc/jeolib-miallib>`_ MSPA implementation of Soille and
 Vogt.
 
-The original pyGuidos code (everything except the MSPA engine
-``pyguidos/engine_mspa.py``) remains available under the `European Union
-Public Licence v1.2 (EUPL-1.2)
-<https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12>`_, which is
-compatible with the GPLv3.
+Earlier releases were published under the European Union Public Licence
+(EUPL-1.2) and remain available under that licence.
 
 For the full license text see the ``LICENSE`` file, and the ``NOTICE`` file
 for attribution details.

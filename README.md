@@ -304,7 +304,7 @@ License
 
 pyGuidos is distributed under the [GNU General Public License v3 (GPLv3)](https://www.gnu.org/licenses/gpl-3.0.html). This is because the MSPA engine (`pyguidos/engine_mspa.py`) is a pure-Python port derived from the GPLv3-licensed [`miallib`](https://github.com/ec-jrc/jeolib-miallib) MSPA implementation of Soille and Vogt.
 
-The original pyGuidos code (everything except the MSPA engine `pyguidos/engine_mspa.py`) remains available under the [European Union Public Licence v1.2 (EUPL-1.2)](https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12), which is compatible with the GPLv3.
+Earlier releases were published under the European Union Public Licence (EUPL-1.2) and remain available under that licence.
 
 See the [LICENSE](LICENSE) file for the full license text and the [NOTICE](NOTICE) file for attribution details.
 

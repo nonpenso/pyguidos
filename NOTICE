@@ -13,13 +13,12 @@ any later version. See the LICENSE file for the full license text, or
 <https://www.gnu.org/licenses/>.
 
 
-Licensing note (dual-licensing history)
-========================================
+Licensing note
+==============
 pyGuidos was originally released under the European Union Public Licence
-(EUPL-1.2). Starting with version 2.6.0, which incorporates the
-GPLv3-licensed miallib MSPA engine (a Python port since 2.7.0), the project is formally distributed
-under the GNU General Public License v3 or later. The EUPL-1.2 is listed as
-compatible with the GPLv3, and the GPLv3 applies to the package as a whole.
+(EUPL-1.2). Since the MSPA engine is derived from the GPLv3 miallib library,
+the package is distributed under the GNU General Public License v3 or later.
+Earlier releases remain available under the licence they were published with.
 
 
 Third-party components and attribution

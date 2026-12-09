@@ -9,8 +9,12 @@ and pyGuidos uses `Semantic Versioning <https://semver.org/spec/v2.0.0.html>`_.
 ----
 
 
-2.7.0 - 2026-12-03
+2.7.0 - 2026-12-09
 ------------------
+
+**Overview**
+
+Version 2.7.0 turns pyGuidos into a pure-Python package: the compiled miallib C extension is replaced by a Numba-based MSPA engine (``pyguidos/engine_mspa.py``) that gives pixel-identical results to the current GuidosToolbox C implementation on the reference maps. A single universal wheel replaces the per-platform wheels. All analysis tools now check the expected memory and computing time before the run and issue a warning, never blocking. The package is distributed under the GPLv3 only.
 
 **Added**
 
