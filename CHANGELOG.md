@@ -7,6 +7,19 @@ pyGuidos uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [2.7.1] - 2026-12-16
+
+### Overview
+Patch release. The documentation (`docs/index.rst`) used a wrong variable name (`OUT_DIR` instead of `out_dir`) in the `extract_by_polygon()` example, now corrected, and the JOSS paper was updated after the editor's final checks. No change to the analysis code.
+
+### Fixed
+- `docs/index.rst`: in the `extract_by_polygon()` example, `OUT_DIR` is now `out_dir`.
+
+### Changed
+- `paper/`: paper updated after the editor's final checks.
+
+---
+
 ## [2.7.0] - 2026-12-09
 
 ### Overview
