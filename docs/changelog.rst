@@ -23,6 +23,7 @@ Patch release. The documentation (``docs/index.rst``) used a wrong variable name
 **Changed**
 
 - ``paper/``: paper updated after the editor's final checks.
+- ``check_resources()`` warning: the pixel count and available CPUs are now labelled.
 
 
 ----

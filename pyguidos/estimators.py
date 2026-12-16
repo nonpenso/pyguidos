@@ -326,8 +326,8 @@ def check_resources(tool, pixels, threshold_seconds=LONG_RUN_SECONDS, **params):
         lines.append(
             f"estimated computing time {format_duration(seconds)}, likely "
             f"between {format_duration(low)} and {format_duration(high)} "
-            f"depending on the pattern ({int(pixels):,} pixels, "
-            f"{hw['available_cpus']} CPUs).")
+            f"depending on the pattern (input pixels: {int(pixels):,}, "
+            f"available CPUs: {hw['available_cpus']}).")
     if lines:
         warnings.warn(f"{tool}: " + "\n  ".join(lines),
                       category=UserWarning, stacklevel=3)
